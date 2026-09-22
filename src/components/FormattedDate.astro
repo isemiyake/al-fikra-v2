@@ -1,17 +1,25 @@
 ---
 interface Props {
-	date: Date;
+	date?: Date | string | null;
 }
 
 const { date } = Astro.props;
+
+// Sécurité : on vérifie si une date existe, sinon on ne casse rien
+const dateObj = date ? new Date(date) : null;
+const isValid = dateObj && !isNaN(dateObj.getTime());
 ---
 
-<time datetime={date.toISOString()}>
-	{
-		date.toLocaleDateString('en-us', {
-			year: 'numeric',
-			month: 'short',
-			day: 'numeric',
-		})
-	}
-</time>
+{
+	isValid ? (
+		<time datetime={dateObj.toISOString()}>
+			{dateObj.toLocaleDateString('fr-FR', {
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric',
+			})}
+		</time>
+	) : (
+		<span class="text-gray-400 italic">Date inconnue</span>
+	)
+}

@@ -1,0 +1,104 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="fr">
+	<head>
+		<BaseHead title={`Connexion Admin | ${SITE_TITLE}`} description="Espace d'administration" />
+	</head>
+	
+	<body class="bg-[#faf9f6] flex items-center justify-center min-h-screen">
+		<main class="w-full max-w-md p-8 bg-white border border-[var(--color-lpi-border)] shadow-sm">
+			
+			<div class="text-center mb-8">
+				<h1 class="text-3xl font-serif font-bold text-[var(--color-lpi-heading)] uppercase tracking-wider mb-2">
+					Administration
+				</h1>
+				<p class="text-xs font-sans text-gray-400 uppercase tracking-widest">
+					Accès réservé aux gestionnaires
+				</p>
+			</div>
+
+			<div id="error-msg" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs font-sans font-bold text-center">
+				Identifiants incorrects. Veuillez réessayer.
+			</div>
+
+			<form id="login-form" class="space-y-6">
+				<div>
+					<label class="block text-xs font-sans font-bold uppercase tracking-widest text-[var(--color-lpi-heading)] mb-2">
+						Nom d'utilisateur
+					</label>
+					<input 
+						type="text" 
+						id="username" 
+						required 
+						class="w-full bg-[#faf9f6] border border-gray-300 text-[var(--color-lpi-heading)] text-sm font-sans px-4 py-2.5 focus:outline-none focus:border-[var(--color-lpi-primary)]"
+						placeholder="admin"
+					/>
+				</div>
+
+				<div>
+					<label class="block text-xs font-sans font-bold uppercase tracking-widest text-[var(--color-lpi-heading)] mb-2">
+						Mot de passe
+					</label>
+					<input 
+						type="password" 
+						id="password" 
+						required 
+						class="w-full bg-[#faf9f6] border border-gray-300 text-[var(--color-lpi-heading)] text-sm font-sans px-4 py-2.5 focus:outline-none focus:border-[var(--color-lpi-primary)]"
+						placeholder="••••••••"
+					/>
+				</div>
+
+				<button 
+					type="submit" 
+					class="w-full bg-[var(--color-lpi-primary)] text-white border border-[var(--color-lpi-primary)] py-3 text-xs font-sans font-bold uppercase tracking-widest hover:opacity-95 transition-opacity focus:outline-none"
+				>
+					Se connecter
+				</button>
+			</form>
+
+			<div class="mt-8 text-center">
+				<a href="/" class="text-xs font-sans text-gray-400 hover:text-[var(--color-lpi-primary)] transition-colors uppercase tracking-widest">
+					&larr; Retour au site
+				</a>
+			</div>
+
+		</main>
+
+		<script>
+			const form = document.getElementById('login-form') as HTMLFormElement;
+			const errorMsg = document.getElementById('error-msg');
+			const usernameInput = document.getElementById('username') as HTMLInputElement;
+			const passwordInput = document.getElementById('password') as HTMLInputElement;
+
+			if (form) {
+				form.addEventListener('submit', async (e) => {
+					e.preventDefault();
+					const user = usernameInput?.value.trim() || '';
+					const pass = passwordInput?.value || '';
+
+					try {
+						const response = await fetch('/api/login', {
+							method: 'POST',
+							body: JSON.stringify({ username: user, password: pass }),
+							headers: { 'Content-Type': 'application/json' }
+						});
+
+						const data = await response.json();
+if (data.success) {
+    // Le cookie a été posé par le serveur, on a juste à rediriger
+    window.location.href = '/admin';
+} else {
+    errorMsg?.classList.remove('hidden');
+}
+					} catch (err) {
+						errorMsg?.classList.remove('hidden');
+					}
+				});
+			}
+		</script>
+	</body>
+</html>

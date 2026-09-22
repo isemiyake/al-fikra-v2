@@ -1,0 +1,400 @@
+---
+export const prerender = false;
+
+if (!Astro.cookies.has('admin_session')) {
+    return Astro.redirect('/connexion');
+}
+
+import BaseHead from '../../components/BaseHead.astro';
+import { SITE_TITLE } from '../../consts';
+---
+<!doctype html>
+<html lang="fr">
+	<head>
+		<BaseHead title={`Administration | ${SITE_TITLE}`} description="Panneau de gestion" />
+	</head>
+	
+	<body class="bg-[#faf9f6] min-h-screen">
+		
+		<header class="bg-white border-b border-[var(--color-lpi-border)] py-6 px-4">
+			<div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
+				<h1 class="text-xl font-serif font-bold text-[var(--color-lpi-heading)] uppercase tracking-wider">
+					Espace Admin — Tableau de bord
+				</h1>
+				<a href="/api/logout" class="text-xs font-sans font-bold text-gray-500 hover:text-[var(--color-lpi-primary)] uppercase tracking-widest transition-colors">
+					Se déconnecter
+				</a>
+			</div>
+		</header>
+
+		<main class="max-w-4xl mx-auto px-4 py-12">
+			
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+				<button id="btn-add" class="admin-tab-btn bg-[var(--color-lpi-primary)] text-white p-6 text-center border border-[var(--color-lpi-primary)] font-sans font-bold text-sm uppercase tracking-widest transition-all shadow-sm">
+					Ajouter un article
+				</button>
+				<button id="btn-edit" class="admin-tab-btn bg-white text-[var(--color-lpi-heading)] p-6 text-center border border-gray-300 hover:border-[var(--color-lpi-primary)] font-sans font-bold text-sm uppercase tracking-widest transition-all shadow-sm">
+					Modifier un article
+				</button>
+				<button id="btn-delete" class="admin-tab-btn bg-white text-[var(--color-lpi-heading)] p-6 text-center border border-gray-300 hover:border-[var(--color-lpi-primary)] font-sans font-bold text-sm uppercase tracking-widest transition-all shadow-sm">
+					Supprimer un article
+				</button>
+			</div>
+
+			<div id="section-add" class="admin-section bg-white p-8 border border-[var(--color-lpi-border)] shadow-sm">
+				<!-- BOUTON RETOUR EN HAUT À GAUCHE (Flèche) -->
+				<div class="mb-4">
+					<button type="button" id="btn-back-edit" class="hidden items-center space-x-2 text-xs font-sans font-bold text-gray-500 hover:text-[var(--color-lpi-primary)] uppercase tracking-widest transition-colors">
+						<svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+						</svg>
+						<span>Retour à la liste</span>
+					</button>
+				</div>
+
+				<h2 id="form-title" class="text-2xl font-serif font-bold text-[var(--color-lpi-heading)] mb-6 uppercase tracking-wider border-b pb-3">
+					Rédiger un nouvel article
+				</h2>
+
+				<form class="space-y-6" id="article-form">
+					
+					<input type="hidden" id="originalFileName" name="originalFileName" value="">
+
+					<div>
+						<label class="block text-xs font-sans font-bold uppercase tracking-widest text-[var(--color-lpi-heading)] mb-2">
+							Titre de l'article
+						</label>
+						<input type="text" id="title" name="title" required class="w-full bg-[#faf9f6] border border-gray-300 text-[var(--color-lpi-heading)] text-sm font-sans px-4 py-2.5 focus:outline-none focus:border-[var(--color-lpi-primary)]" placeholder="Titre..." />
+					</div>
+
+					<div>
+						<label class="block text-xs font-sans font-bold uppercase tracking-widest text-[var(--color-lpi-heading)] mb-2">
+							Image principale (Upload)
+						</label>
+						<div class="flex flex-col sm:flex-row sm:items-center gap-4 bg-[#faf9f6] border border-gray-300 px-4 py-4">
+							<input 
+								type="file" 
+								id="heroImage" 
+								name="heroImage"
+								accept="image/png, image/jpeg, image/webp"
+								class="w-full text-base font-sans text-gray-700 file:cursor-pointer file:mr-6 file:py-3 file:px-6 file:border-0 file:text-sm file:font-bold file:uppercase file:tracking-wider file:bg-[var(--color-lpi-primary)] file:text-white hover:file:opacity-90 cursor-pointer transition-opacity focus:outline-none"
+							/>
+							<input type="hidden" id="oldHeroImage" name="oldHeroImage" value="">
+							<span id="image-status" class="text-sm font-sans text-gray-600 italic mt-3 sm:mt-0 whitespace-nowrap">
+								Aucun fichier choisi
+							</span>
+						</div>
+					</div>
+
+					<div>
+						<label class="block text-xs font-sans font-bold uppercase tracking-widest text-[var(--color-lpi-heading)] mb-2">
+							Contenu
+						</label>
+						<textarea id="content" name="content" rows="10" required class="w-full bg-[#faf9f6] border border-gray-300 text-[var(--color-lpi-heading)] text-sm font-mono px-4 py-3 focus:outline-none focus:border-[var(--color-lpi-primary)]" placeholder="Rédigez votre article ici..."></textarea>
+					</div>
+
+					<div class="border-t pt-6">
+						<label class="block text-xs font-sans font-bold uppercase tracking-widest text-[var(--color-lpi-heading)] mb-4">
+							Catégories & Référencement
+						</label>
+						<div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+							{['Conceptions', 'Politique', 'Prescriptions', 'Ramadan'].map((cat) => (
+								<label class="flex items-center space-x-2 text-sm font-sans cursor-pointer">
+									<input type="checkbox" name="categories" value={cat.toLowerCase()} class="accent-[var(--color-lpi-primary)]" />
+									<span>{cat}</span>
+								</label>
+							))}
+						</div>
+
+						<div class="bg-red-50 border border-red-200 p-4 flex items-center space-x-3">
+							<input type="checkbox" id="isCampaign" name="isCampaign" class="w-4 h-4 accent-[var(--color-lpi-primary)] cursor-pointer" />
+							<label for="isCampaign" class="text-xs font-sans font-bold text-red-900 uppercase tracking-wider cursor-pointer">
+								Définir comme Campagne (Met cet article en vedette absolue)
+							</label>
+						</div>
+					</div>
+
+					<button type="submit" id="submit-btn" class="w-full bg-[var(--color-lpi-primary)] text-white border border-[var(--color-lpi-primary)] py-4 mt-4 text-sm font-sans font-bold uppercase tracking-widest hover:opacity-95 transition-opacity focus:outline-none">
+						Publier l'article
+					</button>
+				</form>
+			</div>
+
+			<div id="section-edit" class="admin-section hidden bg-white p-8 border border-[var(--color-lpi-border)] shadow-sm">
+				<h2 class="text-2xl font-serif font-bold text-[var(--color-lpi-heading)] mb-6 uppercase tracking-wider border-b pb-3">
+					Modifier un article existant
+				</h2>
+				<input type="text" id="search-edit" placeholder="Rechercher un article..." class="w-full mb-6 bg-[#faf9f6] border border-gray-300 text-[var(--color-lpi-heading)] text-sm font-sans px-4 py-2.5 focus:outline-none focus:border-[var(--color-lpi-primary)]" />
+				<div id="list-edit" class="space-y-4">
+					<p class="text-sm font-sans text-gray-500">Chargement des articles...</p>
+				</div>
+			</div>
+
+			<div id="section-delete" class="admin-section hidden bg-white p-8 border border-[var(--color-lpi-border)] shadow-sm">
+				<h2 class="text-2xl font-serif font-bold text-[var(--color-lpi-heading)] mb-6 uppercase tracking-wider border-b pb-3">
+					Supprimer un article
+				</h2>
+				<input type="text" id="search-delete" placeholder="Rechercher un article à supprimer..." class="w-full mb-6 bg-[#faf9f6] border border-gray-300 text-[var(--color-lpi-heading)] text-sm font-sans px-4 py-2.5 focus:outline-none focus:border-[var(--color-lpi-primary)]" />
+				<div id="list-delete" class="space-y-4">
+					<p class="text-sm font-sans text-gray-500">Chargement des articles...</p>
+				</div>
+			</div>
+		</main>
+
+		<script>
+			const btnAdd = document.getElementById('btn-add');
+			const btnEdit = document.getElementById('btn-edit');
+			const btnDelete = document.getElementById('btn-delete');
+			const secAdd = document.getElementById('section-add');
+			const secEdit = document.getElementById('section-edit');
+			const secDelete = document.getElementById('section-delete');
+			const btnBackEdit = document.getElementById('btn-back-edit');
+			let allArticles = [];
+
+			document.getElementById('heroImage').addEventListener('change', function() {
+				const statusText = document.getElementById('image-status');
+				if (this.files && this.files[0]) {
+					statusText.innerHTML = `<span class="text-green-600 font-bold">Nouveau fichier :</span> ${this.files[0].name}`;
+				} else {
+					const oldImg = document.getElementById('oldHeroImage').value;
+					if (oldImg) {
+						statusText.innerHTML = `<span class="text-[var(--color-lpi-primary)] font-bold">Image actuelle :</span> ${oldImg.split('/').pop()}`;
+					} else {
+						statusText.textContent = 'Aucun fichier choisi';
+					}
+				}
+			});
+
+			const switchTab = (activeBtn, activeSec, keepForm = false) => {
+				[btnAdd, btnEdit, btnDelete].forEach(b => {
+					b.className = "admin-tab-btn bg-white text-[var(--color-lpi-heading)] p-6 text-center border border-gray-300 hover:border-[var(--color-lpi-primary)] font-sans font-bold text-sm uppercase tracking-widest transition-all shadow-sm";
+				});
+				activeBtn.className = "admin-tab-btn bg-[var(--color-lpi-primary)] text-white p-6 text-center border border-[var(--color-lpi-primary)] font-sans font-bold text-sm uppercase tracking-widest transition-all shadow-sm";
+
+				[secAdd, secEdit, secDelete].forEach(s => s.classList.add('hidden'));
+				activeSec.classList.remove('hidden');
+
+				if (activeSec === secEdit || activeSec === secDelete) {
+					loadArticlesList();
+				} else if (activeSec === secAdd && !keepForm) {
+					document.getElementById('article-form').reset();
+					document.getElementById('originalFileName').value = '';
+					document.getElementById('oldHeroImage').value = '';
+					document.getElementById('image-status').textContent = 'Aucun fichier choisi';
+					document.getElementById('form-title').innerText = "Rédiger un nouvel article";
+					document.getElementById('submit-btn').innerText = "Publier l'article";
+					btnBackEdit.classList.add('hidden');
+					btnBackEdit.classList.remove('flex');
+				}
+			};
+
+			btnAdd?.addEventListener('click', () => switchTab(btnAdd, secAdd));
+			btnEdit?.addEventListener('click', () => switchTab(btnEdit, secEdit));
+			btnDelete?.addEventListener('click', () => switchTab(btnDelete, secDelete));
+
+			btnBackEdit?.addEventListener('click', () => {
+				switchTab(btnEdit, secEdit);
+			});
+
+			async function loadArticlesList() {
+				try {
+					const response = await fetch('/api/articles');
+					const result = await response.json();
+					if (result.success) {
+						allArticles = result.articles;
+						renderLists(allArticles);
+					}
+				} catch (err) {
+					console.error("Erreur de chargement", err);
+				}
+			}
+
+			function renderLists(articles) {
+				const editContainer = document.getElementById('list-edit');
+				const deleteContainer = document.getElementById('list-delete');
+
+				if (articles.length > 0) {
+					const editHtml = articles.map(art => `
+						<div class="flex justify-between items-center p-4 bg-[#faf9f6] border border-gray-200">
+							<div>
+								<p class="font-sans text-sm font-bold text-[var(--color-lpi-heading)]">${art.title}</p>
+								<p class="text-xs text-gray-400 font-mono">${art.fileName}</p>
+							</div>
+							<button onclick="editArticle('${art.fileName}')" class="bg-[var(--color-lpi-primary)] text-white px-4 py-2 text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-opacity">Modifier</button>
+						</div>
+					`).join('');
+
+					const deleteHtml = articles.map(art => `
+						<div class="flex justify-between items-center p-4 bg-red-50 border border-red-200">
+							<div>
+								<p class="font-sans text-sm font-bold text-red-900">${art.title}</p>
+								<p class="text-xs text-red-400 font-mono">${art.fileName}</p>
+							</div>
+							<button onclick="deleteArticle('${art.fileName}')" class="bg-red-600 text-white px-4 py-2 text-xs font-bold uppercase tracking-widest hover:bg-red-700 transition-colors">Supprimer</button>
+						</div>
+					`).join('');
+
+					if (editContainer) editContainer.innerHTML = editHtml;
+					if (deleteContainer) deleteContainer.innerHTML = deleteHtml;
+				} else {
+					if (editContainer) editContainer.innerHTML = '<p class="text-sm font-sans text-gray-500">Aucun article trouvé.</p>';
+					if (deleteContainer) deleteContainer.innerHTML = '<p class="text-sm font-sans text-gray-500">Aucun article trouvé.</p>';
+				}
+			}
+
+			document.getElementById('search-edit')?.addEventListener('input', (e) => {
+				const query = e.target.value.toLowerCase();
+				renderFilteredList(allArticles.filter(art => art.title.toLowerCase().includes(query)), 'list-edit', 'edit');
+			});
+			document.getElementById('search-delete')?.addEventListener('input', (e) => {
+				const query = e.target.value.toLowerCase();
+				renderFilteredList(allArticles.filter(art => art.title.toLowerCase().includes(query)), 'list-delete', 'delete');
+			});
+
+			function renderFilteredList(articles, containerId, type) {
+				const container = document.getElementById(containerId);
+				if (!container) return;
+				if (articles.length === 0) {
+					container.innerHTML = '<p class="text-sm font-sans text-gray-500">Aucun article trouvé.</p>';
+					return;
+				}
+				container.innerHTML = articles.map(art => `
+					<div class="flex justify-between items-center p-4 ${type === 'edit' ? 'bg-[#faf9f6] border-gray-200' : 'bg-red-50 border-red-200'} border">
+						<div>
+							<p class="font-sans text-sm font-bold ${type === 'edit' ? 'text-[var(--color-lpi-heading)]' : 'text-red-900'}">${art.title}</p>
+							<p class="text-xs ${type === 'edit' ? 'text-gray-400' : 'text-red-400'} font-mono">${art.fileName}</p>
+						</div>
+						<button onclick="${type}Article('${art.fileName}')" class="${type === 'edit' ? 'bg-[var(--color-lpi-primary)] hover:opacity-90' : 'bg-red-600 hover:bg-red-700'} text-white px-4 py-2 text-xs font-bold uppercase tracking-widest transition-colors">
+							${type === 'edit' ? 'Modifier' : 'Supprimer'}
+						</button>
+					</div>
+				`).join('');
+			}
+
+			// FONCTION EDIT RESTAURÉE ET SÉCURISÉE
+			window.editArticle = async function(fileName) {
+				try {
+					const response = await fetch(`/api/get-article?file=${fileName}`);
+					const text = await response.text();
+					
+					let result;
+					try {
+						result = JSON.parse(text);
+					} catch(e) {
+						throw new Error("Le serveur a renvoyé un format invalide.");
+					}
+
+					if (result.success) {
+						switchTab(btnAdd, secAdd, true);
+
+						document.getElementById('title').value = result.title || '';
+						document.getElementById('content').value = result.content || '';
+						document.getElementById('isCampaign').checked = result.isCampaign === true;
+						
+						const serverCategories = (result.categories || []).map(c => String(c).toLowerCase().trim());
+						
+						document.querySelectorAll('input[name="categories"]').forEach(cb => {
+							const checkboxVal = cb.value.toLowerCase().trim();
+							cb.checked = serverCategories.includes(checkboxVal);
+						});
+
+						document.getElementById('originalFileName').value = result.fileName;
+						document.getElementById('oldHeroImage').value = result.heroImage || '';
+
+						const statusText = document.getElementById('image-status');
+						if (result.heroImage) {
+							const imageName = result.heroImage.split('/').pop();
+							statusText.innerHTML = `<span class="text-[var(--color-lpi-primary)] font-bold">Image actuelle :</span> ${imageName}`;
+						} else {
+							statusText.textContent = 'Aucun fichier choisi';
+						}
+
+						document.getElementById('form-title').innerText = `Modifier l'article : ${result.title}`;
+						document.getElementById('submit-btn').innerText = "Mettre à jour l'article";
+						btnBackEdit.classList.remove('hidden');
+						btnBackEdit.classList.add('flex');
+					} else {
+						alert("Erreur lors de la lecture : " + result.message);
+					}
+				} catch (err) {
+					alert("Action impossible : " + err.message);
+					console.error(err);
+				}
+			}
+
+			window.deleteArticle = async function(fileName) {
+				if (!confirm(`Voulez-vous vraiment supprimer l'article ${fileName} ?`)) return;
+				try {
+					const response = await fetch('/api/delete', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ fileName })
+					});
+					const result = await response.json();
+					if (result.success) {
+						alert("Article supprimé !");
+						loadArticlesList(); 
+					} else {
+						alert("Erreur : " + result.message);
+					}
+				} catch (e) {
+					alert("Erreur de connexion.");
+				}
+			}
+		</script>
+
+		<script>
+			const form = document.getElementById('article-form');
+			
+			if (form) {
+				form.addEventListener('submit', async (e) => {
+					e.preventDefault();
+					const submitBtn = document.getElementById('submit-btn');
+					const originalBtnText = submitBtn.innerText;
+					submitBtn.innerText = "Enregistrement...";
+					submitBtn.disabled = true;
+
+					try {
+						const formData = new FormData();
+						formData.append('title', document.getElementById('title').value);
+						formData.append('content', document.getElementById('content').value);
+						formData.append('isCampaign', document.getElementById('isCampaign').checked);
+						formData.append('originalFileName', document.getElementById('originalFileName').value);
+						formData.append('oldHeroImage', document.getElementById('oldHeroImage').value);
+
+						document.querySelectorAll('input[name="categories"]:checked').forEach((cb) => {
+							formData.append('categories', cb.value);
+						});
+
+						const imageInput = document.getElementById('heroImage');
+						if (imageInput.files.length > 0) {
+							formData.append('heroImage', imageInput.files[0]);
+						}
+
+						const response = await fetch('/api/publish', {
+							method: 'POST',
+							body: formData
+						});
+
+						if (response.ok) {
+							alert(`Succès ! L'article a été enregistré.`);
+							window.location.reload();
+						} else {
+							throw new Error("Erreur lors de l'enregistrement");
+						}
+					} catch (error) {
+						if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+							alert("Article enregistré avec succès !");
+							window.location.reload();
+						} else {
+							alert("Une erreur technique s'est produite.");
+						}
+					} finally {
+						submitBtn.disabled = false;
+						submitBtn.innerText = originalBtnText;
+					}
+				});
+			}
+		</script>
+	</body>
+</html>

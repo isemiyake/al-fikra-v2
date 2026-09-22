@@ -1,63 +1,119 @@
 ---
-import AboutHeroImage from '../assets/blog-placeholder-about.jpg';
-import Layout from '../layouts/BlogPost.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE } from '../consts';
 ---
 
-<Layout
-	title="About Me"
-	description="Lorem ipsum dolor sit amet"
-	pubDate={new Date('August 08 2021')}
-	heroImage={AboutHeroImage}
->
-	<p>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-		labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo
-		viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam
-		adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus
-		et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus
-		vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque
-		sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
-	</p>
+<html lang="fr" class="scroll-smooth">
+	<head>
+		<BaseHead title={`À propos | ${SITE_TITLE}`} description="À propos de La Pensée Islamique" />
+	</head>
 
-	<p>
-		Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non
-		tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non
-		blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna
-		porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis
-		massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc.
-		Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis
-		bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra
-		massa massa ultricies mi.
-	</p>
+	<body class="bg-[#faf9f6]">
+		<Header />
+		
+		<main class="max-w-3xl mx-auto px-4 py-8 md:py-12 relative">
+			
+			<!-- Bouton Retour -->
+			<button onclick="window.history.back()" class="absolute top-8 left-4 md:top-12 md:-ml-12 text-gray-400 hover:text-[var(--color-lpi-primary)] transition-colors group" title="Retour">
+				<span class="sr-only">Retour</span>
+				<svg class="w-6 h-6 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+			</button>
 
-	<p>
-		Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl
-		suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet
-		nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae
-		turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem
-		dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat
-		semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus
-		vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum
-		facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam
-		vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla
-		urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
-	</p>
+			<article>
+				
+				<!-- Logo à taille idéale (ni trop grand, ni trop petit) -->
+				<div class="mb-1 text-center">
+					<img src="/logo-apropos.png" alt="La Pensée Islamique" class="w-120 md:w-120 mx-auto" />
+				</div>
 
-	<p>
-		Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper
-		viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc
-		scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur
-		gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus
-		pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim
-		blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id
-		cursus metus aliquam eleifend mi.
-	</p>
+				<!-- Contenu éditorial -->
+				<div class="article-content font-sans text-[1.1rem] md:text-[1.15rem] text-gray-800 leading-[1.8]">
+					<p>
+						Chaque homme porte en lui la preuve de l'existence du Créateur.
+					</p>
 
-	<p>
-		Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta
-		nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam
-		tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci
-		ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar
-		proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
-	</p>
-</Layout>
+					<p>
+						Le Créateur – Allah (swt) n'a pas abandonné l'homme à l'errance. Il lui a montré Sa miséricorde et Sa justice en lui révélant le chemin à suivre dans cette vie et la solution à tous ses problèmes.
+					</p>
+
+					<p>
+						La révélation du Créateur, porte en suis la preuve qu'elle provient de Lui (swt) – notamment par son niveau littéraire inégalé – prouvant ainsi que le rapporteur de ce message, Mohammed (saw) est bel et bien un prophète.
+					</p>
+
+					<p>
+						Notre vision, est que cette révélation – la manière de vivre islamique – si étudiée objectivement, convainc la raison et décrédite toutes les autres alternatives. La manière de vivre islamique correspond à la réalité de l'homme et de la vie.
+					</p>
+
+					<p>
+						La mission de <strong>La Pensée Islamique</strong>, en tant que plate-forme indépendante, est de présenter l'islam aux gens, à partir de cette vision : une alternative à tous modes de vie provenant des idéologies façonnées par l'homme.
+					</p>
+
+					<p>
+						Notre objectif est de permettre la discussion à propos de la voie à suivre – l'islam – et que ces discussions soient basées sur une vision et un savoir correct, loin de tous raccourcis, préjugés, supposition ou partialité.
+					</p>
+
+					<p>
+						Ainsi, l'humanité un jour, sur base d'une conviction rationnelle, avancera dans la vie avec le juste crédo.
+					</p>
+				</div>
+				
+				<!-- Système de Partage & Remonter -->
+				<div class="mt-12 pt-8 border-t border-[var(--color-lpi-border)] flex flex-col sm:flex-row items-center justify-between gap-6 font-sans">
+					
+					<!-- Boutons de Partage -->
+					<div class="flex items-center gap-4">
+						<span class="text-sm font-bold text-[var(--color-lpi-heading)] uppercase tracking-widest">Partager :</span>
+						
+						<!-- X (Twitter) -->
+						<a href={`https://twitter.com/intent/tweet?url=${Astro.url}&text=À Propos - La Pensée Islamique`} target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-[var(--color-lpi-primary)] transition-colors">
+							<span class="sr-only">X (Twitter)</span>
+							<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+						</a>
+						
+						<!-- Facebook -->
+						<a href={`https://www.facebook.com/sharer/sharer.php?u=${Astro.url}`} target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-[var(--color-lpi-primary)] transition-colors">
+							<span class="sr-only">Facebook</span>
+							<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd" /></svg>
+						</a>
+
+						<!-- WhatsApp -->
+							<a href={`https://api.whatsapp.com/send?text=À%20Propos%20-%20La%20Pensée%20Islamique%20${Astro.url}`} target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-[var(--color-lpi-primary)] transition-colors">
+	<span class="sr-only">WhatsApp</span>
+	<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+						<!-- Bouton Partage Natif -->
+						<button onclick="if(navigator.share){ navigator.share({title: document.title, url: window.location.href}) } else { navigator.clipboard.writeText(window.location.href); alert('Lien copié dans le presse-papier !') }" class="text-gray-400 hover:text-[var(--color-lpi-primary)] transition-colors ml-2 pl-4 border-l border-gray-300" title="Plus d'options de partage">
+							<span class="sr-only">Partager via l'appareil</span>
+							<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+								<path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8m-4-6l-4-4m0 0L8 6m4-4v13" />
+							</svg>
+						</button>
+					</div>
+
+					<!-- Bouton Remonter -->
+					<button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="inline-flex items-center text-sm font-bold text-gray-500 hover:text-[var(--color-lpi-primary)] transition-colors group">
+						Haut de page
+						<svg class="w-4 h-4 ml-2 transform group-hover:-translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+					</button>
+					
+				</div>
+			</article>
+		</main>
+		<Footer />
+
+		<style>
+			.article-content {
+				text-align: justify;
+				hyphens: auto;
+				-webkit-hyphens: auto;
+				-ms-hyphens: auto;
+			}
+
+			.article-content p {
+				margin-bottom: 1.5rem;
+			}
+		</style>
+	</body>
+</html>

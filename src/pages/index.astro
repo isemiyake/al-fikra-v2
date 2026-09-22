@@ -1,49 +1,190 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Footer from '../components/Footer.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+
+// Récupération des articles triés par date
+const allPosts = (await getCollection('blog')).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+// 1. Recherche STRICTE de l'article de campagne (aucun repli sur allPosts[0])
+const mainPost = allPosts.find(post => post.data.isCampaign === true); 
+
+// 2. Les articles suivants (si mainPost existe, on l'exclut, sinon on prend les 5 plus récents normalement)
+const sidePosts = allPosts.filter(post => post.id !== mainPost?.id).slice(0, 5);
+
+// --- AUTOMATISATION YOUTUBE (Version simple d'origine) ---
+const CHANNEL_ID = 'UCFYcljFZXNhcOi_T6EWokRg'; 
+let latestVideoId = 'Evb1Fmw9N3s'; 
+
+try {
+	const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}&t=${Date.now()}`;
+	const response = await fetch(rssUrl);
+	
+	if (response.ok) {
+		const xmlText = await response.text();
+		const match = xmlText.match(/<yt:videoId>(.*?)<\/yt:videoId>/);
+		
+		if (match && match[1]) {
+			latestVideoId = match[1];
+		}
+	}
+} catch (e) {
+	console.error("Erreur flux YouTube :", e);
+}
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 	</head>
+	
 	<body>
 		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This template
-				serves as a lightweight, minimally-styled starting point for anyone looking to build a personal
-				website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+		
+		<main class="max-w-7xl mx-auto px-4 py-12">
+			
+			<!-- BLOC 1: EN-TÊTE DE UNE -->
+			<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-[var(--color-lpi-border)] pb-12 mb-12">
+				
+				<!-- Colonne Gauche (65%) : Grande Une (Affichée uniquement si un article a isCampaign: true) -->
+				<article class="lg:col-span-8 flex flex-col justify-center">
+					{mainPost ? (
+						<>
+							<div class="mb-4">
+								<span class="inline-block px-3 py-1 bg-[var(--color-lpi-primary)] text-white text-xs font-bold uppercase tracking-wider">
+									À la une
+								</span>
+							</div>
+							<a href={`/blog/${mainPost.id}/`} class="group block">
+								{mainPost.data.heroImage && (
+									<img src={mainPost.data.heroImage} alt={mainPost.data.title} class="w-full aspect-[16/9] object-cover" />
+								)}
+								<h2 class="text-4xl md:text-5xl font-bold mb-4 group-hover:text-[var(--color-lpi-hover)] transition-colors" set:html={mainPost.data.title}></h2>
+								{mainPost.data.description && (
+									<p class="text-lg text-[var(--color-lpi-text)] mb-4 line-clamp-3">
+										{mainPost.data.description}
+									</p>
+								)}
+							</a>
+							<div class="text-sm font-medium text-gray-500 mt-2">
+								{mainPost.data.author && <span class="text-[var(--color-lpi-heading)] mr-2">{mainPost.data.author}</span>}
+								{new Date(mainPost.data.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+							</div>
+						</>
+					) : (
+						<div class="p-8 border border-dashed border-gray-300 text-center flex flex-col items-center justify-center h-full">
+							<p class="text-gray-500 font-sans italic">Aucun article de campagne n'est actuellement défini.</p>
+							<p class="text-xs text-gray-400 mt-1">Ajoutez `isCampaign: true` dans le frontmatter d'un article pour l'afficher ici.</p>
+						</div>
+					)}
+				</article>
+
+				<!-- Colonne Droite (35%) : Dernières Parutions -->
+				<aside class="lg:col-span-4 flex flex-col gap-6 lg:border-l lg:border-[var(--color-lpi-border)] lg:pl-8">
+					<h3 class="text-lg font-sans font-bold uppercase tracking-widest text-[var(--color-lpi-primary)] mb-2">
+						Dernières Parutions
+					</h3>
+					
+					{sidePosts.map((post) => (
+						<article class="border-b border-[var(--color-lpi-border)] pb-6 last:border-0 last:pb-0">
+							<a href={`/blog/${post.id}/`} class="group block">
+								<h4 class="text-xl font-semibold mb-2 group-hover:text-[var(--color-lpi-hover)] transition-colors leading-snug" set:html={post.data.title}></h4>
+							</a>
+							<div class="text-xs font-medium text-gray-500">
+								{new Date(post.data.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+							</div>
+						</article>
+					))}
+				</aside>
+
+			</section>
+
+			<!-- BLOC 2: ANALYSES & PERSPECTIVES -->
+			<section class="mb-16">
+				<div class="flex items-center justify-between border-b-2 border-[var(--color-lpi-primary)] pb-2 mb-8">
+					<h3 class="text-2xl font-serif font-bold text-[var(--color-lpi-heading)] uppercase tracking-wider">
+						À NE PAS MANQUER
+					</h3>
+					<a href="/blog" class="text-sm font-sans font-bold text-[var(--color-lpi-text)] hover:text-[var(--color-lpi-primary)] transition-colors">
+						Voir tout &raquo;
+					</a>
+				</div>
+				
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+					{allPosts.slice(4, 7).map((post) => (
+						<article class="flex flex-col group">
+							<a href={`/blog/${post.id}/`} class="block overflow-hidden mb-4">
+								{post.data.heroImage ? (
+									<img src={post.data.heroImage} alt="" class="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-300" />
+								) : (
+									<div class="w-full aspect-video bg-[var(--color-lpi-cream)] flex items-center justify-center border border-[var(--color-lpi-border)]">
+										<span class="text-[var(--color-lpi-primary)] font-serif font-bold text-xl">LPI</span>
+									</div>
+								)}
+							</a>
+							<div class="text-xs font-sans font-bold text-[var(--color-lpi-primary)] uppercase tracking-wider mb-2">
+								Analyse
+							</div>
+							<a href={`/blog/${post.id}/`} class="block flex-grow">
+								<h4 class="text-xl font-serif font-bold text-[var(--color-lpi-heading)] group-hover:text-[var(--color-lpi-hover)] transition-colors mb-3 leading-snug" set:html={post.data.title}></h4>
+								{post.data.description && (
+									<p class="text-sm font-sans text-[var(--color-lpi-text)] line-clamp-2">
+										{post.data.description}
+									</p>
+								)}
+							</a>
+						</article>
+					))}
+				</div>
+			</section>
+			
 		</main>
+
+		<!-- BLOC 4: Nos Formats vidéo -->
+		<section class="max-w-7xl mx-auto px-4 mb-16">
+			<div class="flex items-center justify-between border-b-2 border-[var(--color-lpi-primary)] pb-2 mb-8">
+				<h3 class="text-2xl font-serif font-bold text-[var(--color-lpi-heading)] uppercase tracking-wider">
+					Nos Formats vidéo
+				</h3>
+				<a href="https://www.youtube.com/@Al_Fikra_net" target="_blank" class="text-sm font-sans font-bold text-[var(--color-lpi-text)] hover:text-[var(--color-lpi-primary)] transition-colors">
+					Voir la chaîne &raquo;
+				</a>
+			</div>
+			
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 md:p-8 border border-[var(--color-lpi-border)] bg-white">
+				<div class="aspect-video bg-black flex items-center justify-center relative border border-[var(--color-lpi-border)] overflow-hidden">
+					<iframe 
+						class="w-full h-full" 
+						src={`https://www.youtube-nocookie.com/embed/${latestVideoId}`} 
+						title="Dernière vidéo de La Pensée Islamique" 
+						frameborder="0" 
+						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+						allowfullscreen>
+					</iframe>
+				</div>
+				
+				<div class="flex flex-col justify-center">
+					<h4 class="text-2xl font-serif font-bold text-[var(--color-lpi-heading)] mb-4 leading-snug">
+						Retrouvez nos analyses géopolitiques et rappels en format vidéo
+					</h4>
+					<p class="text-[var(--color-lpi-text)] mb-6 font-sans">
+						Abonnez-vous à la chaîne YouTube officielle de La Pensée Islamique pour ne manquer aucune de nos interventions, émissions en direct et conférences.
+					</p>
+					<a href="https://www.youtube.com/@Al_Fikra_net" target="_blank" class="inline-block bg-[var(--color-lpi-primary)] text-white font-bold font-sans uppercase tracking-wider py-3 px-6 text-center hover:bg-[var(--color-lpi-hover)] transition-colors w-fit">
+						S'abonner à la chaîne
+					</a>
+				</div>
+			</div>
+		</section>
+
 		<Footer />
 	</body>
 </html>
